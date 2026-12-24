@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>눈 오는 날</title>
+<meta name="description" content="눈을 고르고, 하루를 따라 걷고, 눈밭에 글씨를 남기는 겨울 홈페이지">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  --snow:#f4f8fb; --soft:#d9e4ed; --persimmon:#f28b3b; --ink:#1b2740;
+  --line:rgba(244,248,251,.32);
+  --display:"Gowun Batang","Nanum Myeongjo",Batang,serif;
+  --body:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  --gutter:clamp(20px,6vw,96px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;background:#56718a}
+body{font-family:var(--body);color:var(--snow);line-height:1.75;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
+#sky{position:fixed;inset:0;background:#56718a}
+#fall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{position:relative}
+.text{position:relative;z-index:3}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.25;text-wrap:balance}
+h2{font-size:clamp(1.9rem,4.4vw,3.2rem)}
+section{position:relative;padding:clamp(80px,13vh,150px) var(--gutter)}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--persimmon);outline-offset:4px}
+
+/* 첫 화면 */
+.hero{min-height:100vh;min-height:100svh;padding-top:clamp(56px,11vh,120px);overflow:hidden}
+.hero h1{font-size:clamp(3.6rem,13vw,10rem);line-height:1.05;letter-spacing:-.04em}
+.hero p{margin:22px 0 30px;font-size:clamp(1.05rem,1.8vw,1.35rem);max-width:24em}
+.go{display:inline-block;padding:12px 26px;border-radius:99px;background:var(--snow);color:var(--ink);text-decoration:none;transition:background .2s}
+.go:hover{background:var(--persimmon)}
+.scene{position:absolute;left:0;bottom:-1px;width:100%;height:62%;z-index:1}
+
+/* 눈 고르기 */
+.kinds{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 44px}
+.kinds button{padding:10px 22px;min-height:46px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer;transition:background .2s,color .2s}
+.kinds button:hover{background:rgba(244,248,251,.16)}
+.kinds button[aria-pressed=true]{background:var(--snow);color:var(--ink)}
+.kind{min-height:12em;max-width:34em}
+.kind h3{font-size:clamp(2.4rem,7vw,5rem);margin-bottom:12px}
+.kind p{font-size:1.15rem}
+
+/* 하루 */
+.day{list-style:none;padding:0;margin-top:52px}
+.day li{display:grid;grid-template-columns:minmax(150px,1fr) 2.4fr;gap:12px 40px;padding:34px 0;border-top:1px solid var(--line)}
+.day time{font-family:var(--display);font-size:1.5rem;color:var(--soft)}
+.day h3{font-size:1.5rem;margin-bottom:8px}
+.day p{max-width:36em}
+
+/* 눈밭 */
+.lead{margin:14px 0 30px;max-width:34em}
+.field{position:relative;z-index:3}
+#pad{display:block;width:100%;height:clamp(300px,54vh,520px);border-radius:18px;background:#e6edf4;cursor:crosshair;touch-action:none}
+.hint{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#51657a;font-family:var(--display);font-size:clamp(1.2rem,3vw,1.8rem);pointer-events:none;transition:opacity .4s}
+.reset{position:relative;z-index:3;margin-top:20px;padding:10px 24px;min-height:46px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer}
+.reset:hover{background:rgba(244,248,251,.16)}
+
+footer{position:relative;padding:60px var(--gutter) 110px}
+footer p{font-family:var(--display);font-size:clamp(1.3rem,3vw,2rem);max-width:20em;line-height:1.6}
+
+@media(max-width:640px){
+  .day li{grid-template-columns:1fr}
+  .scene{height:54%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="fall" aria-hidden="true"></canvas>
+
+<main>
+<section class="hero">
+  <div class="text">
+    <h1>눈 오는 날</h1>
+    <p>세상이 소리를 낮추는 날이에요. 오늘은 조금 천천히 걸어도 괜찮아요.</p>
+    <a class="go" href="#kinds">내릴 눈 고르기</a>
+  </div>
+  <svg class="scene" viewBox="0 0 1440 560" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path fill="#7d95a9" d="M0 300 Q180 190 380 270 T780 220 T1130 230 T1440 170 V560 H0Z"/>
+    <path fill="#a3b7c7" d="M0 390 Q260 290 560 370 T1060 320 T1440 330 V560 H0Z"/>
+    <!-- 기와집 -->
+    <g>
+      <rect x="850" y="372" width="250" height="92" fill="#5c4a45"/>
+      <rect x="872" y="390" width="56" height="58" fill="#ffd08a"/>
+      <rect x="946" y="390" width="56" height="74" fill="#ffc274"/>
+      <rect x="1022" y="390" width="56" height="58" fill="#ffd08a"/>
+      <path stroke="#5c4a45" stroke-width="3" fill="none" d="M900 390v58M872 419h56M974 390v74M946 414h56M946 439h56M1050 390v58M1022 419h56"/>
+      <path fill="#34435a" d="M806 380 Q850 362 884 310 H1066 Q1100 362 1144 380 Q975 366 806 380Z"/>
+      <path fill="#f4f8fb" d="M802 370 Q850 350 882 296 Q975 286 1068 296 Q1100 350 1148 370 Q1130 374 1112 366 Q1080 356 1040 361 Q1000 352 960 360 Q910 351 868 362 Q832 366 802 370Z"/>
+    </g>
+    <path fill="#dbe6ee" d="M0 470 Q300 400 640 450 T1200 440 Q1330 425 1440 440 V560 H0Z"/>
+    <!-- 까치밥이 남은 감나무 -->
+    <g fill="none" stroke="#33303a" stroke-linecap="round">
+      <path stroke-width="17" d="M1260 530 Q1252 420 1265 345"/>
+      <path stroke-width="10" d="M1264 355 Q1230 280 1176 246M1265 345 Q1280 240 1336 186M1262 400 Q1316 350 1384 336"/>
+      <path stroke-width="5" d="M1212 276 Q1190 200 1226 176M1176 246 Q1142 236 1108 244M1290 246 Q1250 160 1290 120M1336 186 Q1370 160 1410 158M1336 186 Q1330 120 1362 100M1340 344 Q1372 304 1412 288"/>
+    </g>
+    <g fill="none" stroke="#f4f8fb" stroke-linecap="round" stroke-width="5">
+      <path d="M1250 312 Q1222 266 1176 240M1284 254 Q1300 210 1334 180M1300 360 Q1340 336 1382 330M1172 240 Q1142 230 1112 238M1342 178 Q1372 155 1406 153"/>
+    </g>
+    <g fill="#f28b3b"><circle cx="1228" cy="192" r="13"/><circle cx="1120" cy="258" r="13"/><circle cx="1292" cy="136" r="13"/><circle cx="1396" cy="172" r="13"/><circle cx="1364" cy="115" r="12"/><circle cx="1402" cy="304" r="13"/><circle cx="1360" cy="352" r="12"/></g>
+    <g fill="#f4f8fb"><ellipse cx="1228" cy="181" rx="10" ry="5"/><ellipse cx="1120" cy="247" rx="10" ry="5"/><ellipse cx="1292" cy="125" rx="10" ry="5"/><ellipse cx="1396" cy="161" rx="10" ry="5"/><ellipse cx="1364" cy="105" rx="9" ry="5"/><ellipse cx="1402" cy="293" rx="10" ry="5"/><ellipse cx="1360" cy="342" rx="9" ry="5"/></g>
+    <path fill="#f4f8fb" d="M0 520 Q360 470 760 505 T1440 485 V560 H0Z"/>
+  </svg>
+</section>
+
+<section id="kinds">
+  <div class="text">
+    <h2>어떤 눈이 좋으세요?</h2>
+    <div class="kinds" role="group" aria-label="눈 종류"></div>
+    <div class="kind" aria-live="polite"><h3></h3><p></p></div>
+  </div>
+</section>
+
+<section>
+  <div class="text">
+    <h2>눈 오는 날의 하루</h2>
+    <ol class="day">
+      <li><time datetime="07:00">아침 7시</time><div><h3>첫 발자국</h3><p>아무도 밟지 않은 골목에 먼저 나가 봅니다. 뽀드득 소리가 유난히 크게 들려요.</p></div></li>
+      <li><time datetime="13:00">낮 1시</time><div><h3>눈사람 하나</h3><p>장갑이 다 젖도록 굴려도 머리는 늘 조금 작습니다. 눈은 돌멩이, 팔은 나뭇가지면 충분해요.</p></div></li>
+      <li><time datetime="18:00">저녁 6시</time><div><h3>군고구마 봉투</h3><p>품에 안고 걸으면 집까지 손난로가 됩니다. 식기 전에 한 개는 길에서 먹어요.</p></div></li>
+      <li><time datetime="23:00">밤 11시</time><div><h3>가로등 아래</h3><p>불을 끄고 창가에 섭니다. 눈이 아직 오는지 보려면 가로등 불빛을 보면 돼요.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="text">
+    <h2>눈밭에 남기는 말</h2>
+    <p class="lead">손가락이나 마우스로 쓰고 싶은 말을 적어 보세요. 마음에 안 들면 눈으로 다시 덮으면 됩니다.</p>
+  </div>
+  <div class="field">
+    <canvas id="pad" role="img" aria-label="글씨를 쓰거나 그림을 그릴 수 있는 눈밭"></canvas>
+    <div class="hint">여기에 써 보세요</div>
+  </div>
+  <button class="reset" type="button">눈으로 다시 덮기</button>
+</section>
+</main>
+
+<footer><p class="text">눈이 그치기 전에, 보고 싶은 사람에게 안부 한마디 전해 보세요.</p></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* 눈 종류: n 밀도, r 크기, v 속도, w 바람, sway 흔들림 */
+const KINDS = [
+  {name:'함박눈', text:'여러 눈송이가 엉겨 붙어 크고 포근하게 내립니다. 비교적 포근한 날에 오고, 잘 뭉쳐져서 눈사람 만들기에 가장 좋아요.', n:1, r:[2,6], v:[35,80], w:8, sway:22},
+  {name:'가루눈', text:'춥고 건조한 날에 내리는 고운 눈입니다. 잘 뭉쳐지지 않고, 밟으면 뽀드득 소리가 또렷해요.', n:1.7, r:[.7,1.9], v:[40,85], w:18, sway:12},
+  {name:'싸락눈', text:'쌀알처럼 작고 하얀 알갱이로 떨어집니다. 창문과 우산에 부딪히면 톡톡 소리가 나요.', n:.8, r:[1.4,2.6], v:[260,380], w:12, sway:0},
+  {name:'진눈깨비', text:'비와 눈이 섞여 내립니다. 길이 금세 질척해지니 물이 새지 않는 신발을 꺼내세요.', n:.9, r:[1.2,3.2], v:[170,420], w:35, sway:0, rain:true},
+  {name:'눈보라', text:'센 바람에 눈이 옆으로 날립니다. 오늘은 밖에 나가지 말고 따뜻한 창가에서 구경해요.', n:2.2, r:[1,3.4], v:[120,230], w:480, sway:10}
+];
+let kind = KINDS[0];
+const box = $('.kinds');
+KINDS.forEach(k => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = k.name;
+  b.onclick = () => choose(k);
+  box.append(b);
+});
+function choose(k){
+  kind = k;
+  [...box.children].forEach((b,i) => b.setAttribute('aria-pressed', KINDS[i] === k));
+  $('.kind h3').textContent = k.name;
+  $('.kind p').textContent = k.text;
+  seed();
+}
+
+/* 내리는 눈 */
+const fall = $('#fall'), fx = fall.getContext('2d');
+let W, H, flakes = [];
+const mix = (a,b,t) => a + (b-a)*t;
+function size(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  fall.width = W*d; fall.height = H*d;
+  fx.setTransform(d,0,0,d,0,0);
+}
+function seed(){
+  const count = Math.min(520, Math.round(W*H/6500*kind.n));
+  flakes = Array.from({length:count}, () => {
+    const z = Math.random();
+    return {x:Math.random()*W, y:Math.random()*H, z, p:Math.random()*6.28, rain:kind.rain && Math.random() < .5};
+  });
+  draw(0);
+}
+function draw(dt){
+  fx.clearRect(0,0,W,H);
+  fx.fillStyle = fx.strokeStyle = '#fff';
+  for(const f of flakes){
+    const v = mix(kind.v[0], kind.v[1], f.rain ? 1 : f.z*.6);
+    const r = mix(kind.r[0], kind.r[1], f.z*f.z);
+    f.p += dt;
+    f.y += v*dt;
+    f.x += (kind.w*(.5+f.z*.5) + Math.sin(f.p)*kind.sway)*dt;
+    if(f.y > H+8){ f.y = -8; f.x = Math.random()*W; }
+    if(f.x > W+8) f.x = -8; else if(f.x < -8) f.x = W+8;
+    fx.globalAlpha = f.rain ? .35 : .4 + f.z*.5;
+    fx.beginPath();
+    if(f.rain){ fx.moveTo(f.x,f.y); fx.lineTo(f.x-1.5,f.y-15); fx.stroke(); }
+    else { fx.arc(f.x,f.y,r,0,6.29); fx.fill(); }
+  }
+}
+let last = 0;
+function loop(t){
+  const dt = Math.min((t-last)/1000, .05); last = t;
+  if(!calm.matches) draw(dt);
+  requestAnimationFrame(loop);
+}
+
+/* 스크롤에 따라 낮에서 밤으로 */
+const SKY = [[86,113,138],[73,82,122],[18,26,48]];
+function sky(){
+  const max = document.documentElement.scrollHeight - innerHeight;
+  const t = Math.min(1, Math.max(0, scrollY/(max||1)))*2, i = Math.min(1, Math.floor(t));
+  $('#sky').style.background = `rgb(${SKY[i].map((c,j) => Math.round(mix(c,SKY[i+1][j],t-i)))})`;
+}
+addEventListener('scroll', sky, {passive:true});
+
+/* 눈밭에 쓰기 */
+const pad = $('#pad'), px = pad.getContext('2d');
+let strokes = [], now = null;
+function sizePad(){
+  const d = Math.min(devicePixelRatio || 1, 2);
+  pad.width = pad.clientWidth*d; pad.height = pad.clientHeight*d;
+  px.setTransform(d,0,0,d,0,0);
+  px.lineCap = px.lineJoin = 'round';
+  paint();
+}
+function paint(){
+  px.clearRect(0,0,pad.clientWidth,pad.clientHeight);
+  // 밝은 둔덕, 그늘, 바닥 순으로 겹쳐 눌린 자국을 만든다
+  for(const [c,w,o] of [['#ffffff',25,2],['#93a9bd',19,-1],['#b9cad8',16,1.5]]){
+    px.strokeStyle = c; px.lineWidth = w;
+    for(const s of strokes){
+      px.beginPath();
+      px.moveTo(s[0][0]+o, s[0][1]+o);
+      for(const q of s) px.lineTo(q[0]+o, q[1]+o);
+      px.lineTo(s.at(-1)[0]+o+.1, s.at(-1)[1]+o);
+      px.stroke();
+    }
+  }
+  $('.hint').style.opacity = strokes.length ? 0 : 1;
+}
+const at = e => { const b = pad.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
+pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); now = [at(e)]; strokes.push(now); paint(); });
+pad.addEventListener('pointermove', e => { if(now){ now.push(at(e)); paint(); } });
+for(const n of ['pointerup','pointercancel']) pad.addEventListener(n, () => now = null);
+$('.reset').onclick = () => { strokes = []; now = null; paint(); };
+
+let lastW = innerWidth;
+addEventListener('resize', () => {
+  size(); sky();
+  if(innerWidth !== lastW){ lastW = innerWidth; seed(); sizePad(); } else draw(0);
+});
+size(); choose(kind); sizePad(); sky();
+requestAnimationFrame(t => { last = t; loop(t); });
+</script>
+</body>
+</html>
